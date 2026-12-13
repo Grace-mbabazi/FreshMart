@@ -1,0 +1,171 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}FreshMart{% endblock %} | Supermarket Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-mark">F</span>
+            <span>
+                Fresh<span class="brand-light">Mart</span>
+                <small>SUPERMARKET SYSTEM</small>
+            </span>
+        </a>
+
+        <!-- BRANCH SELECTOR -->
+        <div style="padding: 18px 16px 12px;">
+            <label for="branchSelector"
+                   style="display:block; font-size:11px; font-weight:700;
+                          color:#9ca3af; margin-bottom:8px;
+                          letter-spacing:1px;">
+                SELECT BRANCH
+            </label>
+
+            <form method="POST" action="{{ url_for('select_branch') }}">
+                <select
+                    id="branchSelector"
+                    name="branch_id"
+                    onchange="this.form.submit()"
+                    required
+                    style="width:100%; padding:11px 10px;
+                           border:1px solid #374151;
+                           border-radius:8px;
+                           background:#1f2937;
+                           color:#ffffff;
+                           font-family:inherit;
+                           font-size:13px;
+                           font-weight:600;
+                           cursor:pointer;
+                           outline:none;">
+
+                    {% for branch in branches %}
+                        <option
+                            value="{{ branch.id }}"
+                            {% if selected_branch and selected_branch.id == branch.id %}selected{% endif %}>
+                            {{ branch.name }}
+                            {% if branch.is_main %}(Main){% endif %}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+        </div>
+
+        <div class="side-label">WORKSPACE</div>
+
+        <nav class="nav-menu">
+
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'pos' %}active{% endif %}" href="{{ url_for('pos') }}">
+                <span>▣</span> Point of Sale
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'products' %}active{% endif %}" href="{{ url_for('products') }}">
+                <span>◫</span> Inventory
+            </a>
+
+            <a class="nav-link {% if request.endpoint in ['suppliers', 'edit_supplier'] %}active{% endif %}" href="{{ url_for('suppliers') }}">
+                <span>♧</span> Suppliers
+            </a>
+
+            <a class="nav-link {% if request.endpoint in ['customers', 'edit_customer'] %}active{% endif %}" href="{{ url_for('customers') }}">
+                <span>♙</span> Customers
+            </a>
+
+            <a class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}">
+                <span>▤</span> Sales Reports
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <div class="help-icon">✦</div>
+                <strong>Need assistance?</strong>
+                <p>Manage your store operations with FreshMart.</p>
+                <a href="{{ url_for('reports') }}">View reports →</a>
+            </div>
+
+            <div class="branch">
+                <span class="online-dot"></span>
+                <span>
+                    <b>{{ selected_branch.name if selected_branch else 'No branch selected' }}</b>
+                    <small>Management workspace</small>
+                </span>
+            </div>
+
+        </div>
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <button class="menu-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('open')">
+                ☰
+            </button>
+
+            <div class="breadcrumb">
+                FreshMart <span>/</span> {% block crumb %}Overview{% endblock %}
+            </div>
+
+            <div class="top-actions">
+                <span class="today" id="todayLabel"></span>
+
+                <div class="avatar">FM</div>
+
+                <div class="user-info">
+                    <b>Store Admin</b>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </header>
+
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+            <footer>
+                © 2026 FreshMart Management System
+                <span>Built for smarter retail operations</span>
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

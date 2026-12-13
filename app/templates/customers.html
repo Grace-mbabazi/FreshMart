@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customers{% endblock %}
+{% block crumb %}Customers{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">CUSTOMER MANAGEMENT</p>
+        <h1>Customers</h1>
+        <p class="subtitle">Manage customer information and relationships.</p>
+    </div>
+    <span class="status-badge completed">● Customer Records</span>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Add New Customer</h3>
+            <p>Register a new customer.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('customers') }}">
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Customer Name *</label>
+                <input type="text" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email">
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            + Add Customer
+        </button>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Customer Directory</h3>
+            <p>View, update and delete registered customers.</p>
+        </div>
+    </div>
+
+    <input
+        type="search"
+        id="customerSearch"
+        class="search-input full-width"
+        placeholder="Search customers..."
+        oninput="filterCustomers()"
+    >
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer Name</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="customerTable">
+
+                {% for customer in customers %}
+                <tr>
+                    <td>#{{ customer.id }}</td>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.phone or 'N/A' }}</td>
+                    <td>{{ customer.email or 'N/A' }}</td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('edit_customer', customer_id=customer.id) }}"
+                               class="btn btn-secondary">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_customer', customer_id=customer.id) }}"
+                                  onsubmit="return confirm('Delete this customer?');">
+
+                                <button type="submit" class="btn btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No customers registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <p>Total registered customers:
+        <strong>{{ customers|length }}</strong>
+    </p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterCustomers() {
+    const search = document.getElementById("customerSearch").value.toLowerCase();
+    const rows = document.querySelectorAll("#customerTable tr");
+
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(search)
+            ? ""
+            : "none";
+    });
+}
+</script>
+{% endblock %}

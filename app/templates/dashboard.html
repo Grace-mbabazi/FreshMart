@@ -1,0 +1,240 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block crumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">STORE OVERVIEW</p>
+        <h1>Dashboard</h1>
+        <p class="subtitle">
+            Welcome back! Here's what's happening in your supermarket today.
+        </p>
+        {% if selected_branch %}
+        <p class="subtitle">
+            Current Branch: <strong>{{ selected_branch.name }}</strong>
+        </p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('pos') }}" class="btn btn-primary">
+        + New Sale
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon purple">▦</span>
+            <span class="stat-label">Total Products</span>
+        </div>
+        <h2>{{ product_count }}</h2>
+        <p class="stat-note">Products in inventory</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon blue">♙</span>
+            <span class="stat-label">Total Customers</span>
+        </div>
+        <h2>{{ customer_count }}</h2>
+        <p class="stat-note">Registered customers</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon green">₣</span>
+            <span class="stat-label">Today's Sales</span>
+        </div>
+        <h2>{{ "{:,.0f}".format(today_sales or 0) }} RWF</h2>
+        <p class="stat-note">Sales recorded today</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon orange">!</span>
+            <span class="stat-label">Low Stock Items</span>
+        </div>
+        <h2>{{ low_stock }}</h2>
+        <p class="stat-note">Products needing attention</p>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <section class="panel sales-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Sales</h3>
+                <p>Latest transactions from your store</p>
+            </div>
+
+            <a href="{{ url_for('reports') }}" class="text-link">
+                View reports →
+            </a>
+        </div>
+
+        {% if recent_sales %}
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td>#{{ sale.id }}</td>
+
+                        <td>
+                            {{ sale.customer.name if sale.customer else "Walk-in Customer" }}
+                        </td>
+
+                        <td>
+                            {{ sale.created_at.strftime('%d %b %Y') if sale.created_at else '-' }}
+                        </td>
+
+                        <td class="amount">
+                            {{ "{:,.0f}".format(sale.total or 0) }} RWF
+                        </td>
+
+                        <td>
+                            <span class="status-badge completed">
+                                Completed
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <span>▤</span>
+            <h4>No sales recorded yet</h4>
+            <p>Your recent transactions will appear here.</p>
+
+            <a href="{{ url_for('pos') }}" class="btn btn-primary">
+                Create first sale
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="panel stock-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Stock Alerts</h3>
+                <p>Products with low inventory</p>
+            </div>
+
+            <a href="{{ url_for('products') }}" class="text-link">
+                Manage →
+            </a>
+        </div>
+
+        {% if low_products %}
+
+            {% for product in low_products %}
+
+            <div class="stock-item">
+
+                <div class="stock-product">
+                    <span class="product-avatar">
+                        {{ product.name[0]|upper }}
+                    </span>
+
+                    <div>
+                        <b>{{ product.name }}</b>
+                        <small>{{ product.category or 'Uncategorized' }}</small>
+                    </div>
+                </div>
+
+                <span class="stock-quantity">
+                    {{ product.stock }} {{ product.unit }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+        <div class="empty-state compact">
+            <span>✓</span>
+            <h4>Stock looks good</h4>
+            <p>No low-stock products to display.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<div class="quick-actions">
+
+    <h3>Quick Actions</h3>
+
+    <div class="quick-action-grid">
+
+        <a href="{{ url_for('pos') }}" class="quick-action">
+            <span class="quick-icon green">▣</span>
+            <span>
+                <b>New Sale</b>
+                <small>Process a customer purchase</small>
+            </span>
+            <span class="action-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('products') }}" class="quick-action">
+            <span class="quick-icon purple">◫</span>
+            <span>
+                <b>Add Product</b>
+                <small>Update supermarket inventory</small>
+            </span>
+            <span class="action-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('customers') }}" class="quick-action">
+            <span class="quick-icon blue">♙</span>
+            <span>
+                <b>Register Customer</b>
+                <small>Add a new customer</small>
+            </span>
+            <span class="action-arrow">→</span>
+        </a>
+
+        <a href="{{ url_for('suppliers') }}" class="quick-action">
+            <span class="quick-icon orange">♧</span>
+            <span>
+                <b>Add Supplier</b>
+                <small>Manage supplier information</small>
+            </span>
+            <span class="action-arrow">→</span>
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

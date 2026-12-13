@@ -1,0 +1,732 @@
+
+{% extends "base.html" %}
+
+{% block title %}Point of Sale{% endblock %}
+{% block crumb %}Point of Sale{% endblock %}
+
+{% block content %}
+
+<style>
+.pos-wrapper{max-width:1250px;margin:0 auto}
+.pos-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.pos-header h1{font-size:28px;font-weight:750;margin:0 0 5px}
+.pos-muted{color:#718096;font-size:13px}
+.pos-screen{display:none}
+.pos-screen.active{display:block}
+.pos-welcome{background:linear-gradient(120deg,#123c32,#24745a);color:white;padding:45px;border-radius:18px;margin-bottom:25px}
+.pos-welcome h2{font-size:30px;font-weight:750;margin-bottom:10px}
+.pos-welcome p{color:#e0eee7;max-width:570px;margin-bottom:25px}
+.pos-btn{border:none;border-radius:9px;padding:12px 20px;font-weight:650;cursor:pointer;transition:.2s}
+.pos-btn:disabled{opacity:.5;cursor:not-allowed}
+.pos-primary{background:#176b4b;color:white}
+.pos-primary:hover{background:#10563b}
+.pos-light{background:white;color:#176b4b}
+.pos-outline{background:white;border:1px solid #dce5df;color:#334155}
+.pos-danger{background:#fff0f0;color:#b42318}
+.pos-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:25px}
+.pos-progress-item{padding:13px;border-radius:10px;background:#f1f5f2;color:#718096;font-weight:650;font-size:13px;text-align:center}
+.pos-progress-item.active{background:#176b4b;color:white}
+.pos-panel{background:white;border:1px solid #e7ece8;border-radius:14px;padding:22px;margin-bottom:20px}
+.pos-panel h3{font-size:18px;font-weight:750;margin-bottom:5px}
+.pos-product-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:20px}
+.pos-search,.pos-field{width:100%;padding:12px 14px;border:1px solid #dce5df;border-radius:9px;outline:none}
+.pos-search{margin:18px 0}
+.pos-search:focus,.pos-field:focus{border-color:#176b4b;box-shadow:0 0 0 3px rgba(23,107,75,.08)}
+.pos-products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.pos-product{border:1px solid #e3eae5;border-radius:12px;padding:15px;background:white;text-align:left;cursor:pointer;min-width:0;transition:.2s}
+.pos-product:hover:not(:disabled){border-color:#176b4b;transform:translateY(-2px)}
+.pos-product:disabled{opacity:.45;cursor:not-allowed}
+.pos-product-icon{width:38px;height:38px;display:grid;place-items:center;background:#e8f4ed;color:#176b4b;font-weight:800;border-radius:10px;margin-bottom:12px}
+.pos-product-name{display:block;font-weight:700;margin-bottom:7px;color:#25352d}
+.pos-product-price{display:block;font-weight:750;color:#176b4b}
+.pos-product-stock{display:block;color:#718096;font-size:12px;margin-top:5px}
+.pos-cart-item{padding:14px 0;border-bottom:1px solid #edf1ee}
+.pos-cart-head{display:flex;justify-content:space-between;gap:10px}
+.pos-cart-name{font-weight:700}
+.pos-cart-price{font-size:12px;color:#718096;margin-top:3px}
+.pos-quantity{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pos-quantity button{border:1px solid #dce5df;background:white;width:30px;height:30px;border-radius:7px;font-weight:800;cursor:pointer}
+.pos-quantity button:hover{background:#e8f4ed}
+.pos-line-total{font-weight:750;color:#176b4b;font-size:13px;margin-top:8px}
+.pos-empty{text-align:center;padding:35px 10px;color:#718096}
+.pos-summary{border-top:1px solid #e8eee9;padding-top:16px;margin-top:15px}
+.pos-summary-row{display:flex;justify-content:space-between;margin-bottom:10px;color:#64748b}
+.pos-summary-total{color:#183c2e;font-size:20px;font-weight:800}
+.pos-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+.pos-option{border:1px solid #dce5df;padding:22px;border-radius:12px;cursor:pointer;background:white;text-align:left}
+.pos-option.selected{border:2px solid #176b4b;background:#f0f8f3}
+.pos-option strong{display:block;font-size:16px;margin-bottom:5px}
+.pos-option span{font-size:13px;color:#718096}
+.pos-form-group{margin-bottom:16px}
+.pos-form-group label{font-weight:650;font-size:13px;display:block;margin-bottom:6px}
+.pos-navigation{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.pos-review-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf1ee}
+.pos-notice{padding:13px;border-radius:8px;margin:12px 0;display:none}
+.pos-notice.error{display:block;background:#fff0f0;color:#a12b2b}
+.pos-notice.success{display:block;background:#eaf7ee;color:#176b4b}
+.pos-success{text-align:center;padding:45px 20px}
+.pos-success-icon{font-size:45px;margin-bottom:12px;color:#176b4b}
+@media(max-width:850px){.pos-product-layout{grid-template-columns:1fr}}
+@media(max-width:550px){
+.pos-progress{grid-template-columns:repeat(2,1fr)}
+.pos-options{grid-template-columns:1fr}
+.pos-welcome{padding:28px 22px}
+.pos-header{align-items:flex-start;flex-direction:column}
+}
+</style>
+
+<div class="pos-wrapper">
+
+    <div class="pos-header">
+        <div>
+            <p class="pos-muted">SALES MANAGEMENT</p>
+            <h1>Point of Sale</h1>
+            <p class="pos-muted">Manage customer purchases and checkout.</p>
+        </div>
+        <span class="status-badge completed">● Register Active</span>
+    </div>
+
+    <div id="posNotice" class="pos-notice"></div>
+
+    <section id="welcomeScreen" class="pos-screen active">
+        <div class="pos-welcome">
+            <h2>Welcome to FreshMart POS</h2>
+            <p>Start a new customer transaction. Select products, choose a payment method, add customer information, and complete your sale.</p>
+            <button class="pos-btn pos-light" type="button" id="startSaleBtn">+ Create New Sale</button>
+        </div>
+        <div class="pos-panel">
+            <h3>Ready to serve your next customer?</h3>
+            <p class="pos-muted">Your checkout process is organized into four simple stages.</p>
+        </div>
+    </section>
+
+    <div id="checkoutArea" style="display:none;">
+
+        <div class="pos-progress">
+            <div class="pos-progress-item active" id="progress1">1. Products</div>
+            <div class="pos-progress-item" id="progress2">2. Payment</div>
+            <div class="pos-progress-item" id="progress3">3. Customer</div>
+            <div class="pos-progress-item" id="progress4">4. Review</div>
+        </div>
+
+        <!-- STAGE 1: PRODUCTS -->
+        <section id="stage1" class="pos-screen active">
+            <div class="pos-product-layout">
+
+                <div class="pos-panel">
+                    <h3>Select Products</h3>
+                    <p class="pos-muted">Choose products to add them to the current sale.</p>
+
+                    <input type="search" id="posSearch" class="pos-search" placeholder="Search products...">
+
+                    <div class="pos-products-grid" id="productGrid">
+                        {% for product in products %}
+                        <button type="button"
+                                class="pos-product"
+                                data-id="{{ product.id }}"
+                                data-name="{{ product.name|e }}"
+                                data-price="{{ product.price }}"
+                                data-stock="{{ product.stock }}"
+                                data-unit="{{ product.unit|e }}">
+
+                            <span class="pos-product-icon">{{ product.name[0]|upper }}</span>
+                            <span class="pos-product-name">{{ product.name }}</span>
+                            <span class="pos-product-price">{{ "{:,.0f}".format(product.price) }} RWF</span>
+                            <span class="pos-product-stock">{{ product.stock }} {{ product.unit }} available</span>
+                        </button>
+                        {% else %}
+                        <p class="pos-muted">No products are currently in stock.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- CART -->
+                <div class="pos-panel">
+                    <h3>Current Order</h3>
+                    <p class="pos-muted">Adjust quantities and review item totals.</p>
+
+                    <div id="cartItems">
+                        <div class="pos-empty">
+                            <h4>Your cart is empty</h4>
+                            <p>Select a product to begin.</p>
+                        </div>
+                    </div>
+
+                    <div class="pos-summary">
+                        <div class="pos-summary-row">
+                            <span>Total Items</span>
+                            <strong id="cartCount">0</strong>
+                        </div>
+                        <div class="pos-summary-row pos-summary-total">
+                            <span>Total</span>
+                            <span id="cartTotal">0 RWF</span>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;gap:10px;margin-top:18px;">
+                        <button type="button" class="pos-btn pos-primary" id="continueProducts" disabled>Continue to Payment →</button>
+                        <button type="button" class="pos-btn pos-outline" id="clearCartBtn">Clear Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 2: PAYMENT -->
+        <section id="stage2" class="pos-screen">
+            <div class="pos-panel">
+                <h3>Choose Payment Method</h3>
+                <p class="pos-muted">Select how the customer will pay for this purchase.</p>
+
+                <div class="pos-options">
+                    <button type="button" class="pos-option" data-payment="MoMo"><strong>MoMo</strong><span>Mobile Money payment</span></button>
+                    <button type="button" class="pos-option" data-payment="Cash"><strong>Cash</strong><span>Cash payment</span></button>
+                    <button type="button" class="pos-option" data-payment="Card"><strong>Card</strong><span>Bank card payment</span></button>
+                    <button type="button" class="pos-option" data-payment="Cheque"><strong>Cheque</strong><span>Cheque payment</span></button>
+                </div>
+
+                <div class="pos-summary">
+                    <div class="pos-summary-row pos-summary-total">
+                        <span>Order Total</span>
+                        <span id="paymentTotal">0 RWF</span>
+                    </div>
+                </div>
+
+                <div class="pos-navigation">
+                    <button type="button" class="pos-btn pos-outline" id="backToProducts">← Back</button>
+                    <button type="button" class="pos-btn pos-primary" id="continueCustomer">Continue to Customer →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 3: CUSTOMER -->
+        <section id="stage3" class="pos-screen">
+            <div class="pos-panel">
+                <h3>Customer Information</h3>
+                <p class="pos-muted">Choose an existing customer, register a new one, or continue as a walk-in customer.</p>
+
+                <div class="pos-form-group">
+                    <label for="customerSelect">Existing Customer</label>
+                    <select id="customerSelect" class="pos-field">
+                        <option value="">Walk-in Customer</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}">{{ customer.name }}{% if customer.phone %} - {{ customer.phone }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="pos-panel" style="background:#f8faf9;">
+                    <h3>Register New Customer</h3>
+                    <p class="pos-muted">Enter customer details to create a new customer record.</p>
+
+                    <div class="pos-form-group">
+                        <label for="newCustomerName">Customer Name *</label>
+                        <input id="newCustomerName" class="pos-field" type="text" placeholder="Enter customer name">
+                    </div>
+
+                    <div class="pos-form-group">
+                        <label for="newCustomerPhone">Phone Number</label>
+                        <input id="newCustomerPhone" class="pos-field" type="text" placeholder="Enter phone number">
+                    </div>
+
+                    <div class="pos-form-group">
+                        <label for="newCustomerEmail">Email Address</label>
+                        <input id="newCustomerEmail" class="pos-field" type="email" placeholder="Enter email address">
+                    </div>
+
+                    <button type="button" class="pos-btn pos-outline" id="registerCustomerBtn">+ Register Customer</button>
+                </div>
+
+                <div id="selectedCustomerText" class="pos-muted" style="margin-top:15px;">Selected: Walk-in Customer</div>
+
+                <div class="pos-navigation">
+                    <button type="button" class="pos-btn pos-outline" id="backToPayment">← Back</button>
+                    <button type="button" class="pos-btn pos-primary" id="goToReviewBtn">Review Sale →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 4: REVIEW -->
+        <section id="stage4" class="pos-screen">
+            <div class="pos-panel">
+                <h3>Review Your Sale</h3>
+                <p class="pos-muted">Confirm the order details before completing the transaction.</p>
+
+                <div id="reviewItems"></div>
+
+                <div class="pos-summary">
+                    <div class="pos-review-row">
+                        <strong>Payment Method</strong>
+                        <span id="reviewPayment">Not selected</span>
+                    </div>
+                    <div class="pos-review-row">
+                        <strong>Customer</strong>
+                        <span id="reviewCustomer">Walk-in Customer</span>
+                    </div>
+                    <div class="pos-summary-row pos-summary-total" style="margin-top:18px;">
+                        <span>Total to Pay</span>
+                        <span id="reviewTotal">0 RWF</span>
+                    </div>
+                </div>
+
+                <div class="pos-navigation">
+                    <button type="button" class="pos-btn pos-outline" id="backToCustomer">← Back</button>
+                    <button type="button" class="pos-btn pos-primary" id="completeSaleBtn">Complete Sale ✓</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUCCESS SCREEN -->
+        <section id="successScreen" class="pos-screen">
+            <div class="pos-panel pos-success">
+                <div class="pos-success-icon">✓</div>
+                <h2>Sale Completed Successfully!</h2>
+                <p class="pos-muted">The transaction has been saved and inventory updated.</p>
+                <h3 id="successSaleId"></h3>
+                <h2 id="successTotal" style="color:#176b4b;"></h2>
+                <p id="successPayment" class="pos-muted"></p>
+
+                <button type="button" class="pos-btn pos-primary" id="anotherSaleBtn">+ Create Another Sale</button>
+                <a href="{{ url_for('reports') }}" class="pos-btn pos-outline" style="display:inline-block;text-decoration:none;margin-left:8px;">View Reports</a>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    "use strict";
+
+    const salesUrl = {{ url_for('create_sale')|tojson }};
+    const customerUrl = {{ url_for('create_pos_customer')|tojson }};
+
+    const cart = {};
+    let selectedPayment = "";
+
+    const get = (id) => document.getElementById(id);
+
+    function money(value) {
+        return Number(value).toLocaleString("en-US", {
+            maximumFractionDigits: 0
+        }) + " RWF";
+    }
+
+    function totalAmount() {
+        return Object.values(cart).reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+        );
+    }
+
+    function totalQuantity() {
+        return Object.values(cart).reduce(
+            (sum, item) => sum + item.quantity,
+            0
+        );
+    }
+
+    function showNotice(message, type) {
+        const notice = get("posNotice");
+        notice.textContent = message;
+        notice.className = "pos-notice " + type;
+    }
+
+    function hideNotice() {
+        const notice = get("posNotice");
+        notice.textContent = "";
+        notice.className = "pos-notice";
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            const replacements = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+            return replacements[character];
+        });
+    }
+
+    function showStage(number) {
+        document.querySelectorAll("#checkoutArea .pos-screen").forEach(function (screen) {
+            screen.classList.remove("active");
+        });
+
+        const stage = get("stage" + number);
+        if (stage) stage.classList.add("active");
+
+        for (let i = 1; i <= 4; i++) {
+            get("progress" + i).classList.toggle("active", i === number);
+        }
+
+        hideNotice();
+
+        if (number === 2) {
+            get("paymentTotal").textContent = money(totalAmount());
+        }
+
+        if (number === 4) {
+            updateReview();
+        }
+    }
+
+    function startSale() {
+        get("welcomeScreen").style.display = "none";
+        get("checkoutArea").style.display = "block";
+        showStage(1);
+    }
+
+    function addProduct(id, name, price, stock, unit) {
+        if (!Number.isFinite(id) || !Number.isFinite(price) ||
+            !Number.isFinite(stock) || stock < 1) {
+            showNotice("This product has invalid stock or price information.", "error");
+            return;
+        }
+
+        if (cart[id]) {
+            if (cart[id].quantity >= cart[id].stock) {
+                showNotice("You cannot add more than the available stock.", "error");
+                return;
+            }
+            cart[id].quantity++;
+        } else {
+            cart[id] = {
+                id: id,
+                name: name,
+                price: price,
+                stock: stock,
+                unit: unit,
+                quantity: 1
+            };
+        }
+
+        renderCart();
+        hideNotice();
+    }
+
+    function changeQuantity(id, amount) {
+        const item = cart[id];
+        if (!item) return;
+
+        const newQuantity = item.quantity + amount;
+
+        if (newQuantity < 1) {
+            delete cart[id];
+        } else if (newQuantity > item.stock) {
+            showNotice("Available stock for " + item.name + " is " + item.stock + ".", "error");
+            return;
+        } else {
+            item.quantity = newQuantity;
+        }
+
+        renderCart();
+    }
+
+    function removeProduct(id) {
+        delete cart[id];
+        renderCart();
+    }
+
+    function clearCart() {
+        Object.keys(cart).forEach(function (id) {
+            delete cart[id];
+        });
+        renderCart();
+    }
+
+    function renderCart() {
+        const container = get("cartItems");
+        const items = Object.values(cart);
+
+        if (items.length === 0) {
+            container.innerHTML = '<div class="pos-empty"><h4>Your cart is empty</h4><p>Select a product to begin.</p></div>';
+        } else {
+            container.innerHTML = items.map(function (item) {
+                return `
+                    <div class="pos-cart-item">
+                        <div class="pos-cart-head">
+                            <div>
+                                <div class="pos-cart-name">${escapeHtml(item.name)}</div>
+                                <div class="pos-cart-price">${money(item.price)} per ${escapeHtml(item.unit)}</div>
+                            </div>
+                            <button type="button" class="pos-btn pos-danger remove-item" data-id="${item.id}" style="padding:5px 9px;">Remove</button>
+                        </div>
+                        <div class="pos-quantity">
+                            <button type="button" class="decrease-item" data-id="${item.id}" aria-label="Decrease quantity">−</button>
+                            <strong>${item.quantity}</strong>
+                            <button type="button" class="increase-item" data-id="${item.id}" aria-label="Increase quantity">+</button>
+                            <span class="pos-muted">Stock: ${item.stock}</span>
+                        </div>
+                        <div class="pos-line-total">Line Total: ${money(item.price * item.quantity)}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        get("cartCount").textContent = totalQuantity();
+        get("cartTotal").textContent = money(totalAmount());
+        get("continueProducts").disabled = items.length === 0;
+    }
+
+    function filterProducts() {
+        const search = get("posSearch").value.toLowerCase();
+
+        document.querySelectorAll(".pos-product").forEach(function (button) {
+            const name = button.dataset.name || "";
+            button.style.display = name.toLowerCase().includes(search) ? "" : "none";
+        });
+    }
+
+    function goToPayment() {
+        if (Object.keys(cart).length === 0) {
+            showNotice("Please add products before continuing.", "error");
+            return;
+        }
+        showStage(2);
+    }
+
+    function selectPayment(method, button) {
+        selectedPayment = method;
+
+        document.querySelectorAll(".pos-option").forEach(function (option) {
+            option.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        hideNotice();
+    }
+
+    function goToCustomer() {
+        if (!selectedPayment) {
+            showNotice("Please select a payment method.", "error");
+            return;
+        }
+        showStage(3);
+        selectCustomer();
+    }
+
+    function selectCustomer() {
+        const select = get("customerSelect");
+        const text = select.value
+            ? select.options[select.selectedIndex].text
+            : "Walk-in Customer";
+
+        get("selectedCustomerText").textContent = "Selected: " + text;
+    }
+
+    async function registerCustomer() {
+        const name = get("newCustomerName").value.trim();
+        const phone = get("newCustomerPhone").value.trim();
+        const email = get("newCustomerEmail").value.trim();
+
+        if (!name) {
+            showNotice("Please enter the customer's name.", "error");
+            return;
+        }
+
+        const button = get("registerCustomerBtn");
+        button.disabled = true;
+        button.textContent = "Registering...";
+
+        try {
+            const response = await fetch(customerUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    name: name,
+                    phone: phone,
+                    email: email
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to register customer.");
+            }
+
+            const select = get("customerSelect");
+            const option = document.createElement("option");
+
+            option.value = result.customer_id;
+            option.textContent = result.customer_name + (phone ? " - " + phone : "");
+
+            select.appendChild(option);
+            select.value = result.customer_id;
+
+            get("newCustomerName").value = "";
+            get("newCustomerPhone").value = "";
+            get("newCustomerEmail").value = "";
+
+            selectCustomer();
+            showNotice("Customer registered successfully.", "success");
+
+        } catch (error) {
+            showNotice(error.message, "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "+ Register Customer";
+        }
+    }
+
+    function goToReview() {
+        if (Object.keys(cart).length === 0) {
+            showNotice("Your cart is empty.", "error");
+            return;
+        }
+        showStage(4);
+    }
+
+    function updateReview() {
+        const items = Object.values(cart);
+
+        get("reviewItems").innerHTML = items.map(function (item) {
+            return `
+                <div class="pos-review-row">
+                    <div>
+                        <strong>${escapeHtml(item.name)}</strong>
+                        <div class="pos-muted">${item.quantity} × ${money(item.price)}</div>
+                    </div>
+                    <strong>${money(item.price * item.quantity)}</strong>
+                </div>
+            `;
+        }).join("");
+
+        get("reviewPayment").textContent = selectedPayment;
+
+        const select = get("customerSelect");
+        get("reviewCustomer").textContent = select.value
+            ? select.options[select.selectedIndex].text
+            : "Walk-in Customer";
+
+        get("reviewTotal").textContent = money(totalAmount());
+    }
+
+    async function completeSale() {
+        const button = get("completeSaleBtn");
+
+        if (!selectedPayment) {
+            showNotice("Please select a payment method.", "error");
+            return;
+        }
+
+        if (Object.keys(cart).length === 0) {
+            showNotice("Your cart is empty.", "error");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Processing...";
+
+        const select = get("customerSelect");
+
+        const payload = {
+            customer_id: select.value || null,
+            payment_method: selectedPayment,
+            items: Object.values(cart).map(function (item) {
+                return {
+                    product_id: item.id,
+                    quantity: item.quantity
+                };
+            })
+        };
+
+        try {
+            const response = await fetch(salesUrl, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Unable to complete sale.");
+            }
+
+            document.querySelectorAll("#checkoutArea .pos-screen").forEach(function (screen) {
+                screen.classList.remove("active");
+            });
+
+            get("successScreen").classList.add("active");
+
+            document.querySelectorAll(".pos-progress-item").forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            get("successSaleId").textContent = "Sale #" + result.sale_id;
+            get("successTotal").textContent = money(result.total);
+            get("successPayment").textContent = "Payment method: " + result.payment_method;
+
+            hideNotice();
+
+        } catch (error) {
+            showNotice(error.message, "error");
+            button.disabled = false;
+            button.textContent = "Complete Sale ✓";
+        }
+    }
+
+    // Product selection: delegated click handler
+    get("productGrid").addEventListener("click", function (event) {
+        const button = event.target.closest(".pos-product");
+        if (!button) return;
+
+        addProduct(
+            Number(button.dataset.id),
+            button.dataset.name,
+            Number(button.dataset.price),
+            Number(button.dataset.stock),
+            button.dataset.unit
+        );
+    });
+
+    // Cart controls
+    get("cartItems").addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".remove-item");
+        const decreaseButton = event.target.closest(".decrease-item");
+        const increaseButton = event.target.closest(".increase-item");
+
+        if (removeButton) {
+            removeProduct(Number(removeButton.dataset.id));
+        } else if (decreaseButton) {
+            changeQuantity(Number(decreaseButton.dataset.id), -1);
+        } else if (increaseButton) {
+            changeQuantity(Number(increaseButton.dataset.id), 1);
+        }
+    });
+
+    // Main navigation and actions
+    get("startSaleBtn").addEventListener("click", startSale);
+    get("continueProducts").addEventListener("click", goToPayment);
+    get("clearCartBtn").addEventListener("click", clearCart);
+    get("backToProducts").addEventListener("click", function () { showStage(1); });
+    get("continueCustomer").addEventListener("click", goToCustomer);
+    get("backToPayment").addEventListener("click", function () { showStage(2); });
+    get("goToReviewBtn").addEventListener("click", goToReview);
+    get("backToCustomer").addEventListener("click", function () { showStage(3); });
+    get("completeSaleBtn").addEventListener("click", completeSale);
+    get("registerCustomerBtn").addEventListener("click", registerCustomer);
+    get("customerSelect").addEventListener("change", selectCustomer);
+    get("posSearch").addEventListener("input", filterProducts);
+
+    get("anotherSaleBtn").addEventListener("click", function () {
+        window.location.reload();
+    });
+
+    document.querySelectorAll(".pos-option").forEach(function (button) {
+        button.addEventListener("click", function () {
+            selectPayment(button.dataset.payment, button);
+        });
+    });
+
+    renderCart();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Sales Management</h2>
+            <p class="text-muted">Monitor and manage supermarket sales.</p>
+        </div>
+        <a href="{{ url_for('pos') }}" class="btn btn-primary">
+            + New Sale
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Total Sales</h6>
+                <h3 class="fw-bold">RWF {{ total_sales|default(0) }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Transactions</h6>
+                <h3 class="fw-bold">{{ total_transactions|default(0) }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Average Sale</h6>
+                <h3 class="fw-bold">RWF {{ average_sale|default(0) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Recent Sales Records</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sale ID</th>
+                            <th>Customer</th>
+                            <th>Branch</th>
+                            <th>Date</th>
+                            <th>Payment Method</th>
+                            <th>Total (RWF)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for sale in sales|default([]) %}
+                        <tr>
+                            <td>#{{ sale.id }}</td>
+                            <td>{{ sale.customer_name|default('Walk-in Customer') }}</td>
+                            <td>{{ sale.branch|default('Main Branch') }}</td>
+                            <td>{{ sale.date|default('N/A') }}</td>
+                            <td>{{ sale.payment_method|default('Cash') }}</td>
+                            <td class="fw-bold">{{ sale.total|default(0) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No sales records available yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

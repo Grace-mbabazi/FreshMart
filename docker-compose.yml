@@ -1,0 +1,33 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: freshmart-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: freshmart
+      POSTGRES_USER: freshmart
+      POSTGRES_PASSWORD: freshmart123
+    volumes:
+      - freshmart_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U freshmart -d freshmart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: freshmart-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://freshmart:freshmart123@db:5432/freshmart
+      SECRET_KEY: freshmart-docker-development-key
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  freshmart_data:

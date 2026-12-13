@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales Reports{% endblock %}
+{% block crumb %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">BUSINESS ANALYTICS</p>
+        <h1>Reports & Analytics</h1>
+        <p class="subtitle">Monitor supermarket performance and sales activities.</p>
+    </div>
+    <span class="status-badge completed">● Reports Center</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value">
+            {{ "{:,.0f}".format(total_revenue|default(0)) }} RWF
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Transactions</div>
+        <div class="stat-value">
+            {{ total_transactions|default(0) }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Products Sold</div>
+        <div class="stat-value">
+            {{ products_sold|default(0) }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Registered Customers</div>
+        <div class="stat-value">
+            {{ total_customers|default(0) }}
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Recent Sales Report</h3>
+            <p>Overview of recorded sales transactions.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Customer</th>
+                    <th>Branch</th>
+                    <th>Date</th>
+                    <th>Payment Method</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in sales|default([]) %}
+                <tr>
+                    <td>#{{ sale.id }}</td>
+
+                    <td>
+                        {{ sale.customer.name if sale.customer else 'Walk-in Customer' }}
+                    </td>
+
+                    <td>{{ sale.branch|default('Main Branch') }}</td>
+
+                    <td>{{ sale.date|default('N/A') }}</td>
+
+                    <td>{{ sale.payment_method|default('Cash') }}</td>
+
+                    <td>
+                        <strong>
+                            {{ "{:,.0f}".format(sale.total|default(0)|float) }} RWF
+                        </strong>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No sales records available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

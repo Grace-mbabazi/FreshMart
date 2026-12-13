@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+
+{% block title %}Inventory{% endblock %}
+{% block crumb %}Inventory{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PRODUCT MANAGEMENT</p>
+        <h1>Inventory</h1>
+        <p class="subtitle">Manage products, prices, and available stock.</p>
+    </div>
+
+    <a href="#add-product" class="btn btn-primary">+ Add Product</a>
+</div>
+
+<div class="panel inventory-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>All Products</h3>
+            <p>{{ products|length }} products registered in your inventory</p>
+        </div>
+
+        <input type="search" id="productSearch" class="search-input"
+               placeholder="Search products..." oninput="filterTable('productSearch','productsTable')">
+    </div>
+
+    <div class="table-responsive">
+        <table id="productsTable">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Available Stock</th>
+                    <th>Stock Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        <div class="table-product">
+                            <span class="product-avatar">{{ product.name[0]|upper }}</span>
+                            <b>{{ product.name }}</b>
+                        </div>
+                    </td>
+
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.category }}</td>
+                    <td class="amount">{{ "{:,.0f}".format(product.price) }} RWF</td>
+                    <td>{{ product.stock }} {{ product.unit }}</td>
+
+                    <td>
+                        {% if product.stock <= 5 %}
+                            <span class="status-badge low">Low Stock</span>
+                        {% elif product.stock <= 15 %}
+                            <span class="status-badge warning">Medium</span>
+                        {% else %}
+                            <span class="status-badge completed">In Stock</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_product', product_id=product.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete this product?');">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <h4>No products found</h4>
+                            <p>Add your first product using the form below.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<section class="panel form-panel" id="add-product">
+    <div class="panel-heading">
+        <div>
+            <h3>Add New Product</h3>
+            <p>Enter the product details to add it to your inventory.</p>
+            <p class="subtitle">A unique SKU will be generated automatically for this branch.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('products') }}" class="form-grid">
+
+        <div class="form-group">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Fresh Apples" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Grains">Grains</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Household">Household</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="price">Selling Price (RWF)</label>
+            <input type="number" id="price" name="price" min="0" step="1" placeholder="e.g. 1500" required>
+        </div>
+
+        <div class="form-group">
+            <label for="stock">Available Stock</label>
+            <input type="number" id="stock" name="stock" min="0" step="1" placeholder="e.g. 50" required>
+        </div>
+
+        <div class="form-group">
+            <label for="unit">Unit</label>
+            <select id="unit" name="unit" required>
+                <option value="pcs">Pieces</option>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="litres">Litres</option>
+                <option value="packets">Packets</option>
+                <option value="bags">Bags</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="reset" class="btn btn-secondary">Clear Form</button>
+            <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+
+    </form>
+</section>
+
+{% endblock %}
