@@ -2,7 +2,10 @@
 import os
 import pytest
 
-os.environ["DATABASE_URL"] = (
+# Use the isolated test database.
+# Jenkins can override this connection through its environment.
+os.environ.setdefault(
+    "DATABASE_URL",
     "postgresql://freshmart_test:test_password_123@localhost:5433/freshmart_test"
 )
 

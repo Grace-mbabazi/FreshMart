@@ -3,22 +3,10 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/Grace-mbabazi/FreshMart.git'
-            }
-        }
-
-        stage('Install Test Dependencies') {
-            steps {
-                bat 'python -m pip install -r requirements-test.txt'
-            }
-        }
 
         stage('Automated Tests') {
             steps {
-                bat 'python -m pytest tests/ -v'
+                bat 'docker run --rm -e DATABASE_URL=postgresql://freshmart_test:test_password_123@host.docker.internal:5433/freshmart_test -v "%CD%:/workspace" -w /workspace python:3.11-slim sh -c "pip install --no-cache-dir -r requirements-test.txt && python -m pytest tests/ -v"'
             }
         }
 
@@ -31,8 +19,9 @@ pipeline {
 
     post {
         success {
-            echo 'FreshMart tests passed and Docker image built successfully!'
+            echo 'FreshMart automated tests passed and Docker image built successfully!'
         }
+
         failure {
             echo 'FreshMart pipeline failed. Check the console output.'
         }
