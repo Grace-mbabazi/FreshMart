@@ -24,7 +24,7 @@ pipeline {
 
         stage('Deploy FreshMart') {
             steps {
-                bat '"C:\\Users\\mbaba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" compose -p freshmart up -d --no-deps --build web'
+                bat '"C:\\Users\\mbaba\\AppData\\Local\\Programs\\DockerDesktop\\resources\\cli-plugins\\docker-compose.exe" -p freshmart up -d --no-deps --build web'
             }
         }
     }
