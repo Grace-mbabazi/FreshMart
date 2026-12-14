@@ -21,11 +21,17 @@ pipeline {
                 bat 'docker build -t freshmart-web:latest .'
             }
         }
+
+        stage('Deploy FreshMart') {
+            steps {
+                bat 'docker compose -p freshmart up -d --no-deps --build web'
+            }
+        }
     }
 
     post {
         success {
-            echo 'FreshMart tests passed, SAST scan completed, and Docker image built successfully!'
+            echo 'FreshMart tests passed, SAST scan completed, Docker image built, and application deployed successfully!'
         }
 
         failure {
