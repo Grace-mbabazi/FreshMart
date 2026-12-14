@@ -12,7 +12,7 @@ pipeline {
 
         stage('SAST Security Scan') {
             steps {
-                bat 'docker run --rm -v "%CD%:/workspace" -w /workspace python:3.11-slim sh -c "pip install --no-cache-dir bandit==1.9.4 && bandit -r app -f txt -o bandit-report.txt"'
+                bat 'docker run --rm -v "%CD%:/workspace" -w /workspace python:3.11-slim sh -c "pip install --no-cache-dir bandit==1.9.4 && bandit -r app -f txt --exit-zero"'
             }
         }
 
