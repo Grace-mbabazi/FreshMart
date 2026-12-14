@@ -10,6 +10,12 @@ pipeline {
             }
         }
 
+        stage('SAST Security Scan') {
+            steps {
+                bat 'docker run --rm -v "%CD%:/workspace" -w /workspace python:3.11-slim sh -c "pip install --no-cache-dir bandit==1.9.4 && bandit -r app -f txt -o bandit-report.txt"'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 bat 'docker build -t freshmart-web:latest .'
@@ -19,7 +25,7 @@ pipeline {
 
     post {
         success {
-            echo 'FreshMart automated tests passed and Docker image built successfully!'
+            echo 'FreshMart tests passed, SAST scan completed, and Docker image built successfully!'
         }
 
         failure {
